@@ -1,0 +1,528 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+
+
+<HTML xmlns="http://www.w3.org/1999/xhtml">
+
+<HEAD>
+	<META content="IE=11.0000" http-equiv="X-UA-Compatible">
+
+	<link rel="stylesheet" href="../css/ccxt.css" type="text/css">
+	</link>
+	<link rel="stylesheet" type="text/css" href="../MobileFrame/scrollbar.css">
+	<script type="application/javascript" src="../MobileFrame/iscroll.js"></script>
+
+	<script type="text/javascript" src="../MobileFrame/Main1.js"></script>
+	<script type="text/javascript" src="../MobileFrame/jweixin.js"></script>
+
+	<script src="http://res.wx.qq.com/open/js/jweixin-1.0.0.js"></script>
+
+	<HEAD>
+		<META content="IE=11.0000" http-equiv="X-UA-Compatible">
+		<TITLE>房屋地址</TITLE>
+		<META http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<META name="format-detection" content="telephone=no">
+		<META name="GENERATOR" content="MSHTML 11.00.9600.16521">
+		<meta content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no" id="viewport"
+			name="viewport">
+		<style type="text/css" media="all">
+			#wrapper {
+				position: absolute;
+				top: 0px;
+				bottom: 0px;
+				left: 0;
+				width: 100%;
+				/*background:#555;*/
+				overflow: auto;
+			}
+
+			#scroller {
+				position: relative;
+				/*-webkit-touch-callout:none;*/
+				-webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+				float: left;
+				width: 100%;
+				padding: 0;
+			}
+
+			#thelist {
+				position: relative;
+				list-style: none;
+				padding: 0;
+				margin: 0;
+				width: 100%;
+				text-align: left;
+			}
+
+			#thelist li {
+				padding: 0 10px;
+				height: 40px;
+				line-height: 40px;
+				border-bottom: 1px solid #ccc;
+				border-top: 1px solid #fff;
+				background-color: #fafafa;
+				font-size: 14px;
+			}
+
+			#thelist li>a {
+				display: block;
+			}
+
+			/**
+	 *
+	 * 下拉样式 Pull down styles
+	 *
+	 */
+			#pullUp {
+				background: #fff;
+				height: 40px;
+				line-height: 40px;
+				padding: 5px 10px;
+				border-bottom: 1px solid #ccc;
+				font-weight: bold;
+				font-size: 14px;
+				color: #888;
+			}
+
+			#pullUp .pullUpIcon {
+				display: block;
+				float: left;
+				width: 40px;
+				height: 40px;
+				background: url(../MobileFrame/pull-icon@2x.png) 0 0 no-repeat;
+				-webkit-background-size: 40px 80px;
+				background-size: 40px 80px;
+				-webkit-transition-property: -webkit-transform;
+				-webkit-transition-duration: 250ms;
+			}
+
+			#pullUp .pullUpIcon {
+				-webkit-transform: rotate(-180deg) translateZ(0);
+			}
+
+			#pullUp.flip .pullUpIcon {
+				-webkit-transform: rotate(0deg) translateZ(0);
+			}
+
+			#pullUp.loading .pullUpIcon {
+				background-position: 0 100%;
+				-webkit-transform: rotate(0deg) translateZ(0);
+				-webkit-transition-duration: 0ms;
+
+				-webkit-animation-name: loading;
+				-webkit-animation-duration: 2s;
+				-webkit-animation-iteration-count: infinite;
+				-webkit-animation-timing-function: linear;
+			}
+
+			@-webkit-keyframes loading {
+				from {
+					-webkit-transform: rotate(0deg) translateZ(0);
+				}
+
+				to {
+					-webkit-transform: rotate(360deg) translateZ(0);
+				}
+			}
+
+			.mask {
+				position: absolute;
+				top: 0px;
+				filter: alpha(opacity=60);
+				background-color: #B2B2B2;
+				z-index: 999;
+				left: 0px;
+				opacity: 0.5;
+				-moz-opacity: 0.5;
+			}
+		</style>
+
+	</HEAD>
+
+	<script type="text/javascript">
+		// 对浏览器的UserAgent进行正则匹配，不含有微信独有标识的则为其他浏览器   
+	var useragent = navigator.userAgent;   
+	/* if (useragent.match(/MicroMessenger/i) != 'MicroMessenger') {        // 这里警告框会阻塞当前页面继续加载   
+		alert('已禁止本次访问：您必须使用微信内置浏览器访问本页面！');        // 以下代码是用javascript强行关闭当前页面      
+		var opened = window.open('about:blank', '_self');       
+		opened.opener = null;      
+		opened.close();  
+	} */
+  	$(function(){
+		
+  		$("#btnSave").click(function(){
+			
+  			if(Verify.hasError()){
+  					return;
+     			}
+			$.mobile.loadingMessageTextVisible = true;
+			$.mobile.showPageLoadingMsg( 'a', "结果加载中.." ); 	
+			document.getElementById("sunitname").blur();	 
+     		var sunitname=$("#sunitname").val();
+     		var operid=$("#operid").val();
+			
+     		if(sunitname.indexOf("#")!=-1){
+				sunitname=sunitname.replace("#","%23");
+			}
+  			window.location.href="xxcx_cs.jsp?operid="+operid+"&ss_qx="+$("#ss_qx").val()+"&sunitname="+sunitname;//+"&meta_addr_id="+$("#meta_addr_id").val()
+  		
+  		});
+		
+		/*********************重新选择条件查询**************************/
+		$("#ss_ds").change(function() {
+			$.mobile.loadingMessageTextVisible = true;
+			$.mobile.showPageLoadingMsg( 'a', "区县加载中.." ); 
+			if (this.value == "")
+				return;
+				var dc = new DataCollection();
+				dc.add("ss_ds", this.value);
+				Server.sendRequest("org.tch.course.business.za_mbys.showqx",dc,function(response) {
+					$.mobile.hidePageLoadingMsg();
+					$("#ss_qx").html(response.get("ret"));
+					document.getElementById("ss_qx")[0].selected=true;
+					$( "#ss_qx" ).selectmenu( "refresh" );
+					$("#ss_qx option[value='350822']").remove();//去除龙岩永定县
+					/*
+					document.getElementById("ss_jd")[0].selected=true;
+					$( "#ss_jd" ).html( "<option value='' >请选择乡镇街道</option>" );
+					$( "#ss_jd" ).selectmenu( "refresh" );
+					
+					document.getElementById("ss_jm")[0].selected=true;
+					$( "#ss_jm" ).html( "<option value='' >请选择地名</option>" );
+					$( "#ss_jm" ).selectmenu( "refresh" );*/
+				});				
+		});
+		
+	
+		/*********************重新选择条件查询end**************************/
+  	
+  	});
+  	function mjgl(meta_addr_id,sfmj,operid){
+  		if(""==operid){
+			operid=$("#operid").val();
+		}
+  		var dc = new DataCollection();
+		dc.add("meta_addr_id", meta_addr_id);
+		dc.add("sfmj", sfmj);
+		
+		Server.sendRequest("org.tch.course.business.czw_xxbd.mjgl",dc,function(response) {
+			var gl=response.get("res");
+			if("是"==gl){
+				window.location.href="../business/czw_jzr.jsp?operid="+operid+"&meta_addr_id="+meta_addr_id;
+			}else{
+				showpopup(gl);
+			}
+		});
+  	}
+	
+  	function ba(addr_id,house_id,bz,bd,operid){
+		if(""==operid){
+			operid=$("#operid").val();
+		}
+		var dc = new DataCollection();
+		dc.add("meta_addr_id", addr_id);
+		dc.add("operid", operid);
+		Server.sendRequest("org.tch.course.business.czw_xxbd.add_house",dc,function(response) {
+			var ret=response.get("ret");
+			if(""==ret){
+				window.location.href="czw_fgygl_dj.jsp?operid="+operid+"&addr_id="+addr_id+"&house_id="+house_id+"&bz="+bz+"&bd="+bd+"";
+			}else{
+				showpopup(ret);
+			}
+		});
+  	}
+
+	function show_pic(META_ADDR_ID,systemid){
+		var dc = new DataCollection();
+		var fw_type="";
+		var dztype="";
+		var operid='';
+			dc.add("systemid",systemid);
+			dc.add("operid",operid);
+			Server.sendRequest("org.tch.course.business.zhfw_cxhp.get_ldfw",dc,function(response) {
+				fw_type=response.get("fw_type");
+				dztype=response.get("dztype");
+			    if((dztype=="xqjzw"|| dztype=="jzwdz" )&& fw_type!="ydz"){ //有下一级
+					if(dztype=='xqjzw'){
+						window.location.href='house_jzw_select.jsp?operid='+operid+'&systemid='+systemid;
+					}
+					else{
+						window.location.href='house_jzw_room.jsp?operid='+operid+'&systemid='+systemid;
+					}	
+				}else{
+					//window.location.href="house_fwxx.jsp?operid="+operid+"&systemid="+META_ADDR_ID;
+					window.location.href="house_fwxx.jsp?operid="+operid+"&systemid="+systemid;
+					
+				}
+			});	
+			
+		/*document.getElementById("myIfra_pic").src=html_url;
+	
+		$("#div_pic").css("display","block");
+		$("#mask_pic").css({    
+			"height":$(document).height(),    
+			"width":$(document).width()    
+		}).show();	*/
+	}	
+	function change(obj){ 
+		var arr = document.getElementById("thelist").getElementsByTagName("li"); 
+		for (var i = 0; i < arr.length; i++) { 
+			var a = arr[i]; 
+			a.style.background = "#fff"; 
+		}; 
+		obj.style.background = "skyblue"; 
+	}
+	</script>
+
+<body>
+	<div id="mask_pic" class="mask"></div>
+	<div id="div_pic" style="z-index:1002;display:none;position:fixed;width: 100%;height: 100%;" align="center">
+		<iframe src="" id="myIfra_pic" scrolling="no" width="100%" height="100%" frameborder="0"></iframe>
+	</div>
+
+
+	<div data-role="page" id="home">
+		<div id="wrapper">
+			<div id="scroller">
+				<form id="form2" action="xxcx_cs.jsp?operid=" method="post" enctype="multipart/form-data"
+					data-ajax="false">
+					<input type="hidden" name="operid" id="operid" value=""/>
+					<input type="hidden" id="meta_addr_id" name="meta_addr_id" value=""/>
+					<input type="hidden" id="rowpage" name="rowpage" value="1"/>
+					<div style="overflow: hidden;" data-role="header" data-theme="b" class="boxdiv">
+						<h1>地址查询</h1>
+					</div>
+					<div style="overflow: hidden;display: none;" data-role="header" data-theme="b" class="boxdiv">
+						﻿
+						<div data-role="popup" id="simplepopup" onClick="$('#simplepopup').popup('close');"
+							class="divpopup">
+							<div data-role="header" data-theme="b">
+								<h1>系统提示</h1>
+							</div>
+
+							<div data-role="content" style="text-align:center;height: 102px;">
+								<span style="vertical-align: middle;font-size: 15px;"><img  alt="" src="../images/warn.png"/></br></br><font id="poptxt31"></font></span>
+							</div>
+							<div data-role="footer" data-theme="c">
+								<h1></h1>
+							</div>
+						</div>
+
+						<div style="position: absolute;width:0px;height:0px;" id="pidfile1">
+							<input type="file" id="pidfile" name="pidfile" accept="image/*" capture="camera" >
+							<!--<input type="file"  id="pidfile" name="pidfile" />-->
+						</div>
+
+						<div style="position: absolute;width:0px;height:0px;" id="upfile1">
+							<input type="file" id="upfile" name="upfile" accept="image/*" capture="camera" >
+						</div>
+
+						<div class="ui-content" id="purchase" style=" max-width: 60%;" data-role="popup"
+							onClick="$('#purchase').popup('close');">
+							<h3 style="width:480px;text-align: center;"></h3>
+							<a href="#" onClick="$('#purchase').popup('close');" data-role="button" data-theme="a"
+								data-icon="delete" data-iconpos="notext" class="ui-btn-right">关闭</a><a href="#"
+								class="ui-btn-right" style="right:20px;top: 3px; text-decoration: none;">关闭 </a>
+							<a href="#" id="deletePic" onClick="deletepid();" data-role="button" data-theme="c"
+								data-icon="minus" data-iconpos="notext" class="ui-btn-left"
+								style="background:#F00;">删除</a><a href="#" id='ss' class="ui-btn-left"
+								style="left: 20px;top: 3px; text-decoration: none;" onClick="deletepid();">删除 </a>
+							<img id="picshow"  src="" >
+						</div>
+
+						<div data-role="popup" id="maile" class="divpopup">
+							<div id="yc">
+								<input type="text" data-clear-btn="false" name="email-1" id="email-1" value=""  placeholder="请输入电子邮箱"/>
+								<font id="fsz"></font>
+								<input type="button"  data-inline="true" data-theme="b" value="确定" id="xiazai"/>
+								<input type="button"  data-inline="true" data-theme="b" value="取消" onClick="$('#maile').popup('close');"/>
+							</div>
+							<div style="display: none;" id="yc1">
+								<font id="fscg"></font>
+								<input type="button"  data-inline="true" data-theme="b" value="从填"  onClick="Download();"/>
+								<input type="button"  data-inline="true" data-theme="b" value="关闭"  onClick="$('#maile').popup('close');"/>
+							</div>
+						</div>
+						<div data-role="popup" id="register" data-overlay-theme="c" data-theme="c"
+							onClick="$('#register').popup('close');" style="width: 250px;height: 200px;">
+							<div data-role="header" data-theme="b">
+								<h1>系统提示</h1>
+							</div>
+
+							<div data-role="content" style="text-align:center;height: 102px;">
+								<span style="vertical-align: middle;font-size: 15px;"><img  alt="" src="../images/warn.png"/></br></br><font id="poptxt2"></font></span>
+							</div>
+							<div data-role="footer" data-theme="c">
+								<h1></h1>
+							</div>
+
+						</div>
+
+						<div class="ui-content" id="c_purchase" style=" max-width: 480px;" data-role="popup"
+							onClick="$('#c_purchase').popup('close');">
+							<h3 style="width:480px;text-align: center;"></h3>
+							<a href="#" onClick="$('#purchase').popup('close');" data-role="button" data-theme="a"
+								data-icon="delete" data-iconpos="notext" class="ui-btn-right">关闭</a><a href="#"
+								class="ui-btn-right" style="right:20px;top: 3px; text-decoration: none;">关闭 </a>
+							<a href="#" id="c_deletePic" onClick="c_deletepid();" data-role="button" data-theme="c"
+								data-icon="minus" data-iconpos="notext" class="ui-btn-left"
+								style="background:#F00;">删除</a><a href="#" id='c_ss' class="ui-btn-left"
+								style="left: 20px;top: 3px; text-decoration: none;" onClick="c_deletepid();">删除 </a>
+							<img id="c_picshow"  src="" >
+						</div>
+
+					</div>
+					<div class="divmargin">
+						<ul data-role="listview" data-inset="true" data-split-icon="plus">
+							<li>
+								<select name="ss_ds" id="ss_ds"  verify="NotNull">
+						<option value="01" selected>福州</option>
+						<option value="02" >厦门</option>
+						<option value="06" >漳州</option>
+						<option value="05" >泉州</option>
+						<option value="03" >莆田</option>
+						<option value="04" >三明</option>								
+						<option value="07" >南平</option>
+						<option value="08" >龙岩</option>
+						<option value="09" >宁德</option>
+						<option value="0128" >平潭</option>
+					</select>
+							</li>
+							<li>
+								<select name="ss_qx" id="ss_qx"  verify="NotNull">
+					 <option value='350102'>福建省福州市鼓楼区</option> <option value='350103'>福建省福州市台江区</option> <option value='350104'>福建省福州市仓山区</option> <option value='350105'>福建省福州市马尾区</option> <option value='350111' selected >福建省福州市晋安区</option> <option value='350112'>福建省福州市长乐区</option> <option value='350121'>福建省闽侯县</option> <option value='350122'>福建省连江县</option> <option value='350123'>福建省罗源县</option> <option value='350124'>福建省闽清县</option> <option value='350125'>福建省永泰县</option> <option value='350128'>福建省平潭县</option> <option value='350181'>福建省福清市</option>
+					</select>
+							</li>
+							<li>
+								<input type="text" name="sunitname" id="sunitname" value="象峰一路71号" placeholder=""   verify="NotNull"/>
+								<!--<label style="font-size: x-small;color: red;font-weight: normal;">*&nbsp;&nbsp;输入乡镇、村、街路巷、门牌号、小区楼房名、楼座、房间号等名称（多个查询条件中间用空格隔开）</label>-->
+								<label style="font-size: x-small;color: red;font-weight: normal;">*&nbsp;&nbsp;输入乡镇、村、街路巷、门牌号、小区、大厦等名称（多个查询条件中间用空格隔开）</label>
+
+							</li>
+							<li><span><a href="javascript:void(0)" data-role="button"   id="btnSave"  data-theme="b" >搜索</a></span>
+							</li>
+						</ul>
+					</div>
+				</form>
+				<div class="divmargin">
+					<label style="margin-left: 0.5em;color: red;">搜到1条结果</label>
+					<div style="height: 2px;"></div>
+					<ul id="thelist" data-role="listview" data-inset="true">
+						<li onclick='change(this)'><a
+								href="javascript:show_pic('350100120000026206318','4DE5630F-9C88-3AF6-E054-90E2BA548A34');">象峰一路71号</a>
+						</li>
+					</ul>
+					<div id="pullUp" style='display:none'>
+						<span class="pullUpIcon"></span><span class="pullUpLabel">上拉加载更多...</span> </div>
+					<div class="ui-bar ui-bar-e ui-corner-all">
+						<font style="color:red;" size="2" id="mesg">一次查询最多只能提供十五条地址信息，请滑动页面加载更多信息</font>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+<script>
+	/************************下拉分页********************/
+	$("#rowpage").val("1");
+	var myScroll,
+	pullDownEl, pullDownOffset,
+	pullUpEl, pullUpOffset,
+	generatedCount = 0;
+ 
+	/**
+	 * 滚动翻页 （自定义实现此方法）
+	 * myScroll.refresh();		// 数据加载完成后，调用界面更新方法
+	 */
+	/*function pullUpAction () {
+		setTimeout(function () {	// <-- Simulate network congestion, remove setTimeout from production!
+			var el, li, i;
+			el = document.getElementById('thelist');
+			for (i=0; i<3; i++) {
+				li = document.createElement('li');
+				li.innerText = 'Generated row ' + (++generatedCount);
+				el.appendChild(li, el.childNodes[0]);
+			}
+			
+			myScroll.refresh();		// 数据加载完成后，调用界面更新方法 Remember to refresh when contents are loaded (ie: on ajax completion)
+		}, 1000);	// <-- Simulate network congestion, remove setTimeout from production!
+	}*/
+	function pullUpAction(){ 
+		var dc = new DataCollection();
+		var param="&sunitname=象峰一路71号";
+		param+="&phrase=福建省福州市晋安区";
+		param+="&rowpage="+$("#rowpage").val();
+		param+="&ss_qx=350111";	
+		param+="&operid=";	
+		param+="&rPageSize=15";	//每页记录数
+		//alert(param);
+		//alert("rowpage=="+$("#rowpage").val());
+		$.ajax({url:"czw_qwjs_cx.jsp?1=1"+param,success:function(result){
+			console.log(result);
+			if(result!=""){
+				result=result.substring(result.indexOf("<returnValue>")+13,result.indexOf("</returnValue>"));
+			}
+			//alert("result=="+result);
+			if(result!=""){//有翻页
+				$("#thelist").append(result);
+				$("#thelist").listview("refresh");   //在使用'ul'标签时才使用，作用:刷新列表
+				$("#thelist").trigger("create");  //重点：这名的意思是重新加载所在标签的样式。非常有用的一句话，不加这一句你动态append的标签将丢失Css样式
+				$("#rowpage").val(eval($("#rowpage").val())+1);
+			}
+		}});
+		myScroll.refresh();
+	}
+	
+	/**
+	 * 初始化iScroll控件
+	 */
+	function loaded() {
+		//pullDownEl = document.getElementById('pullDown');
+		//pullDownOffset = pullDownEl.offsetHeight;
+		pullUpEl = document.getElementById('pullUp');	
+		pullUpOffset = pullUpEl.offsetHeight;
+		
+		myScroll = new iScroll('wrapper', {
+			scrollbarClass: 'myScrollbar', /* 重要样式 */
+			useTransition: false, /* 此属性不知用意，本人从true改为false */
+			//disableMouse: true,
+    		//disablePointer: true
+			//topOffset: pullDownOffset,
+			onRefresh: function () {
+				if (pullUpEl.className.match('loading')) {
+					pullUpEl.style.display="none";
+					pullUpEl.className = '';
+					pullUpEl.querySelector('.pullUpLabel').innerHTML = '上拉加载更多...';
+				}
+			},
+			onScrollMove: function () {
+				if (this.y < (this.maxScrollY - 5) && !pullUpEl.className.match('flip')) {
+					pullUpEl.style.display="";
+					pullUpEl.className = 'flip';
+					pullUpEl.querySelector('.pullUpLabel').innerHTML = '松手开始更新...';
+					this.maxScrollY = this.maxScrollY;
+				} else if (this.y > (this.maxScrollY + 5) && pullUpEl.className.match('flip')) {
+					pullUpEl.style.display="";
+					pullUpEl.className = '';
+					pullUpEl.querySelector('.pullUpLabel').innerHTML = '上拉加载更多...';
+					this.maxScrollY = pullUpOffset;
+				}
+			},
+			onScrollEnd: function () {				
+				if (pullUpEl.className.match('flip')) {
+					pullUpEl.className = 'loading';
+					pullUpEl.querySelector('.pullUpLabel').innerHTML = '加载中...';				
+					pullUpAction();	// Execute custom function (ajax call?)
+				}
+			}
+		});
+		
+		setTimeout(function () { document.getElementById('wrapper').style.left = '0'; }, 1500);
+	}
+	
+	//初始化绑定iScroll控件 
+	document.addEventListener('touchmove', function (e) { e.preventDefault(); }, false);
+	document.addEventListener('DOMContentLoaded', loaded, false); 
+	/************************下拉分页end********************/
+</script>
+
+</html>

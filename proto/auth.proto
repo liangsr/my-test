@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package auth;
+
+message login {
+    string username = 1;
+    string password = 2;
+    string platform = 3;
+    bytes image = 4;
+    optional uint32 task_id = 5;
+    repeated string image_list = 6;
+};
+
+message login_response {
+    string token = 1;
+    string message = 2;
+    uint32 code = 3;
+};

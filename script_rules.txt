@@ -1,0 +1,56 @@
+语言：javascript
+
+功能描述：从excel文件里提取部分数据，依据规则进行脱敏处理，生成一份新的excel文件
+
+脱敏规则：
+1.统一社会信用代码 保留前四后三，中间部分替换为*
+2.许可证号 前七位替换为*
+3.企业（字号）名称 某某市改成01市 某某区改成01区 某某街道改成XX街道 某某路改成XX路 某某镇改成XX镇 某某村改成XX村（这里的某某是个代称）
+4.经营地址 某某市改成01市 某某区改成01区 某某街道改成XX街道 某某路改成XX路 某某镇改成XX镇 某某村改成XX村（这里的某某是个代称）
+5.持证人 保留姓后面改为*
+6.联系电话 保留前三后四，中间替换为*，多个电话的情况下你要先拆分成数组，处理后再合并成字符串
+7.证件号码 保留前三后三，中间替换为*
+8.证件地址 某某市改成01市 某某区改成01区 某某街道改成XX街道 某某路改成XX路 某某镇改成XX镇 某某村改成XX村（这里的某某是个代称）
+9.客户经理 保留姓后面改为*
+10.所属区域 某某市改成01市 某某区改成01区 某某街道改成XX街道 某某路改成XX路 某某镇改成XX镇 某某村改成XX村（这里的某某是个代称）
+11.专卖管理员 保留姓后面改为*
+12.队所 改成XX专卖管理所
+13.所属区域 改成01片区，依次递增
+14.所属区(县市) 依据专卖管理员不同，从01开始递增，修改为01~n片区
+15.街道(乡镇) 改成XX街道
+16.所属社区(行政村) 改成XX社区居委会
+
+数据提取规则：
+1.先提取数据后进行脱敏处理
+2.脱敏后的数据，首行的字段名需与原数据保持一致
+3.源文件为当前目录下的《零售户20+.xlsx》
+4.脱敏后生成新的文件《零售户信息查询2025.4.3（脱敏）.xlsx》
+
+
+SQL规则：
+retailer.license_number = row['许可证号'];
+retailer.name = row['企业（字号）名称'];
+retailer.unified_social_credit_code = row['统一社会信用代码'];
+retailer.address = row['经营地址'];
+retailer.permittee = row['持证人'];
+retailer.contact_number = lodash.uniq(row['联系电话'].toString().replace(/\s+/g, '').split(',')).join(',');
+retailer.id_number = row['证件号码'];
+retailer.id_address = row['证件地址'];
+retailer.issue_date = row['初始制证日期'];
+retailer.license_valid_start = row['许可证有效期起'];
+retailer.license_valid_end = row['许可证有效期止'];
+retailer.license_invalid = row['许可证失效日期'] ? row['许可证失效日期'] : null;
+retailer.license_status = row['许可证状态'];
+retailer.supply_status = row['供货状态'];
+retailer.category = row['客户分类'] ? row['客户分类'] : '未分配客户分类';
+retailer.credit_rating = row['信用等级'].toUpperCase();
+retailer.credit_score = Number(row['信用分值']);
+retailer.retail_format = row['零售业态'];
+retailer.type = row['企业类型'];
+retailer.monopoly_manager = row['专卖管理员'] ? row['专卖管理员'] : '未分配专卖管理员';
+retailer.sales_manager = row['客户经理'] ? row['客户经理'] : '未分配客户经理';
+retailer.management_office = row['队所'] ? row['队所'] : '未分配队所';
+retailer.territory = row['所属区域'];
+retailer.district = row['所属区(县市)'];
+retailer.street = row['街道(乡镇)'] ? row['街道(乡镇)'] : '未分配街道';
+retailer.community = row['所属社区(行政村)'];
